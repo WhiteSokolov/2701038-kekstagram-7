@@ -1,6 +1,7 @@
-
 import {initScale, resetScale} from './scale.js';
 import {initEffects, resetEffects} from './effects.js';
+import {sendData} from './api.js';
+import {showSuccessMessage, showErrorMessage} from './messages.js';
 
 const HASHTAG_REGEXP = /^#[a-zа-яё0-9]{1,19}$/i;
 const HASHTAG_MAX_COUNT = 5;
@@ -12,6 +13,7 @@ const uploadOverlay = uploadForm.querySelector('.img-upload__overlay');
 const cancelButton = uploadForm.querySelector('.img-upload__cancel');
 const hashtagsInput = uploadForm.querySelector('.text__hashtags');
 const commentTextarea = uploadForm.querySelector('.text__description');
+const submitButton = uploadForm.querySelector('.img-upload__submit');
 
 let pristine = null;
 
@@ -31,13 +33,17 @@ const validateHashtagsUnique = (value) => {
 
 const validateCommentLength = (value) => value.length <= COMMENT_MAX_LENGTH;
 
+// При любом сбросе формы возвращает масштаб, эффекты и валидацию в исходное состояние
+const onFormReset = () => {
+  resetScale();
+  resetEffects();
+  pristine.reset();
+};
+
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   uploadForm.reset();
-  pristine.reset();
-  resetScale();
-  resetEffects();
 };
 
 const openUploadForm = () => {
@@ -61,10 +67,36 @@ const onFileInputChange = () => {
   }
 };
 
+const blockSubmitButton = () => {
+  submitButton.disabled = true;
+  submitButton.textContent = 'Публикую...';
+};
+
+const unblockSubmitButton = () => {
+  submitButton.disabled = false;
+  submitButton.textContent = 'Опубликовать';
+};
+
 const onFormSubmit = (evt) => {
+  evt.preventDefault();
+
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
   }
+
+  blockSubmitButton();
+  sendData(
+    new FormData(uploadForm),
+    () => {
+      unblockSubmitButton();
+      closeUploadForm();
+      showSuccessMessage();
+    },
+    () => {
+      unblockSubmitButton();
+      showErrorMessage();
+    }
+  );
 };
 
 const initUploadForm = () => {
@@ -85,6 +117,7 @@ const initUploadForm = () => {
   fileInput.addEventListener('change', onFileInputChange);
   cancelButton.addEventListener('click', closeUploadForm);
   uploadForm.addEventListener('submit', onFormSubmit);
+  uploadForm.addEventListener('reset', onFormReset);
   document.addEventListener('keydown', onUploadKeydown);
 };
 

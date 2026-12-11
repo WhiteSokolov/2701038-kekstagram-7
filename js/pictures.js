@@ -1,10 +1,8 @@
-import {photos} from './data.js';
 import {showBigPicture} from './big-picture.js';
 
 const picturesContainer = document.querySelector('.pictures');
 const pictureTemplate = document.querySelector('#picture').content.querySelector('.picture');
 
-// Создаёт DOM-элемент миниатюры по данным одной фотографии
 const createPictureElement = (photo) => {
   const pictureElement = pictureTemplate.cloneNode(true);
 
@@ -21,14 +19,14 @@ const createPictureElement = (photo) => {
   return pictureElement;
 };
 
-// Отрисовывает все миниатюры в блок .pictures
-const renderPictures = () => {
-  const fragment = document.createDocumentFragment();
+// Принимает данные с сервера, а не из data.js
+const renderPictures = (photos) => {
+  picturesContainer.querySelectorAll('.picture').forEach((picture) => picture.remove());
 
+  const fragment = document.createDocumentFragment();
   photos.forEach((photo) => {
     fragment.append(createPictureElement(photo));
   });
-
   picturesContainer.append(fragment);
 };
 
