@@ -1,4 +1,7 @@
 
+import {initScale, resetScale} from './scale.js';
+import {initEffects, resetEffects} from './effects.js';
+
 const HASHTAG_REGEXP = /^#[a-zа-яё0-9]{1,19}$/i;
 const HASHTAG_MAX_COUNT = 5;
 const COMMENT_MAX_LENGTH = 140;
@@ -12,42 +15,36 @@ const commentTextarea = uploadForm.querySelector('.text__description');
 
 let pristine = null;
 
-// Разбивает значение поля на хэш-теги в нижнем регистре
 const getHashtags = (value) => value.trim().toLowerCase().split(/\s+/).filter((tag) => tag.length > 0);
 
-// Каждый хэш-тег: начинается с #, только буквы и цифры, длина 2–20 символов
 const validateHashtagsFormat = (value) => {
   const hashtags = value.trim().split(/\s+/).filter((tag) => tag.length > 0);
   return hashtags.every((tag) => HASHTAG_REGEXP.test(tag));
 };
 
-// Не больше пяти хэш-тегов
 const validateHashtagsCount = (value) => getHashtags(value).length <= HASHTAG_MAX_COUNT;
 
-// Хэш-теги не повторяются (регистр не учитывается)
 const validateHashtagsUnique = (value) => {
   const hashtags = getHashtags(value);
   return new Set(hashtags).size === hashtags.length;
 };
 
-// Комментарий не длиннее 140 символов
 const validateCommentLength = (value) => value.length <= COMMENT_MAX_LENGTH;
 
-// Закрывает форму и сбрасывает все поля, включая поле выбора файла
 const closeUploadForm = () => {
   uploadOverlay.classList.add('hidden');
   document.body.classList.remove('modal-open');
   uploadForm.reset();
   pristine.reset();
+  resetScale();
+  resetEffects();
 };
 
-// Открывает форму редактирования изображения
 const openUploadForm = () => {
   uploadOverlay.classList.remove('hidden');
   document.body.classList.add('modal-open');
 };
 
-// Esc закрывает форму, но не при фокусе в поле хэш-тегов или комментария
 const onUploadKeydown = (evt) => {
   if (evt.key === 'Escape' && !uploadOverlay.classList.contains('hidden')) {
     const isTextFieldFocused = document.activeElement === hashtagsInput || document.activeElement === commentTextarea;
@@ -58,14 +55,12 @@ const onUploadKeydown = (evt) => {
   }
 };
 
-// Показывает форму после выбора файла
 const onFileInputChange = () => {
   if (fileInput.files.length > 0) {
     openUploadForm();
   }
 };
 
-// Блокирует отправку, если форма заполнена не по правилам
 const onFormSubmit = (evt) => {
   if (!pristine.validate()) {
     evt.preventDefault();
@@ -83,6 +78,9 @@ const initUploadForm = () => {
   pristine.addValidator(hashtagsInput, validateHashtagsCount, 'Нельзя указать больше пяти хэш-тегов');
   pristine.addValidator(hashtagsInput, validateHashtagsUnique, 'Хэш-теги не должны повторяться');
   pristine.addValidator(commentTextarea, validateCommentLength, 'Длина комментария не больше 140 символов');
+
+  initScale();
+  initEffects();
 
   fileInput.addEventListener('change', onFileInputChange);
   cancelButton.addEventListener('click', closeUploadForm);
