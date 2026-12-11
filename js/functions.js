@@ -50,3 +50,28 @@ console.log(extractDigits('а я томат')); // NaN
 console.log(extractDigits(2023)); // 2023
 console.log(extractDigits(-1)); // 1
 console.log(extractDigits(1.5)); // 15
+
+// Переводит время из строки 'ЧЧ:ММ' в минуты от начала суток
+const convertTimeToMinutes = (time) => {
+  const parts = time.split(':');
+  const hours = parseInt(parts[0], 10);
+  const minutes = parseInt(parts[1], 10);
+  return hours * 60 + minutes;
+};
+
+// Проверяет, укладывается ли встреча в рабочий день
+const isMeetingInWorkday = (workStart, workEnd, meetingStart, duration) => {
+  const workStartMinutes = convertTimeToMinutes(workStart);
+  const workEndMinutes = convertTimeToMinutes(workEnd);
+  const meetingStartMinutes = convertTimeToMinutes(meetingStart);
+  const meetingEndMinutes = meetingStartMinutes + duration;
+
+  return meetingStartMinutes >= workStartMinutes && meetingEndMinutes <= workEndMinutes;
+};
+
+// Проверки
+console.log(isMeetingInWorkday('08:00', '17:30', '14:00', 90)); // true
+console.log(isMeetingInWorkday('8:0', '10:0', '8:0', 120));     // true
+console.log(isMeetingInWorkday('08:00', '14:30', '14:00', 90)); // false
+console.log(isMeetingInWorkday('14:00', '17:30', '08:0', 90));  // false
+console.log(isMeetingInWorkday('8:00', '17:30', '08:00', 900)); // false
