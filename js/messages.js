@@ -35,6 +35,7 @@ const showErrorMessage = () => showMessage('error');
 // Сообщение об ошибке загрузки данных (дизайн свой, по ТЗ 4.2)
 const showLoadErrorMessage = () => {
   const errorBlock = document.createElement('div');
+  errorBlock.classList.add('data-error');
   errorBlock.style.cssText = 'position:fixed;top:0;left:0;right:0;padding:20px;background:#c0392b;color:#fff;text-align:center;font-size:18px;z-index:100;';
   errorBlock.textContent = 'Не удалось загрузить фотографии. Обновите страницу или попробуйте позже.';
   document.body.append(errorBlock);
