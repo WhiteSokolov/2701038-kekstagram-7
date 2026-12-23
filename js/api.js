@@ -22,7 +22,7 @@ const loadData = (onSuccess, onFail) => {
 
 const sendData = (body, onSuccess, onFail) => {
   const request = new XMLHttpRequest();
-  request.open('POST', BASE_URL);
+  request.open('POST', `${BASE_URL}/`);
 
   request.addEventListener('load', () => {
     if (request.status === 200) {
