@@ -22,7 +22,7 @@ const onSliderUpdate = (values, handle) => {
   if (currentEffect === 'none') {
     return;
   }
-  const value = values[handle];
+  const value = Number(values[handle]);  // ← добавили Number()
   const effect = EFFECTS[currentEffect];
   previewImage.style.filter = `${effect.filter}(${value}${effect.unit})`;
   effectLevelValue.value = value;

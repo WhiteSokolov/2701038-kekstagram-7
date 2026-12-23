@@ -5,7 +5,8 @@ const bigPictureImage = bigPictureElement.querySelector('.big-picture__img img')
 const likesCountElement = bigPictureElement.querySelector('.likes-count');
 const socialCommentsElement = bigPictureElement.querySelector('.social__comments');
 const socialCaptionElement = bigPictureElement.querySelector('.social__caption');
-const commentCountElement = bigPictureElement.querySelector('.social__comment-count');
+const shownCommentCountElement = bigPictureElement.querySelector('.social__comment-shown-count');
+const totalCommentCountElement = bigPictureElement.querySelector('.social__comment-total-count');
 const commentsLoaderElement = bigPictureElement.querySelector('.comments-loader');
 const cancelButtonElement = bigPictureElement.querySelector('.big-picture__cancel');
 
@@ -43,7 +44,8 @@ const renderCommentsPortion = () => {
   });
 
   shownCommentsCount += nextComments.length;
-  commentCountElement.textContent = `${shownCommentsCount} из ${currentComments.length} комментариев`;
+  shownCommentCountElement.textContent = shownCommentsCount;
+  totalCommentCountElement.textContent = currentComments.length;
 
   // Все комментарии показаны — кнопка «Загрузить ещё» больше не нужна
   if (shownCommentsCount >= currentComments.length) {
@@ -77,7 +79,6 @@ const showBigPicture = (photo) => {
   shownCommentsCount = 0;
   socialCommentsElement.innerHTML = '';
 
-  commentCountElement.classList.remove('hidden');
   commentsLoaderElement.classList.remove('hidden');
 
   renderCommentsPortion();
